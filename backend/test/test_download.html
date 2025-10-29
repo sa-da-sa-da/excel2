@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试用户模板下载</title>
+</head>
+<body>
+    <h1>测试用户模板下载</h1>
+    <button onclick="downloadTemplate()">下载用户模板</button>
+
+    <script>
+        async function downloadTemplate() {
+            try {
+                // 这里使用一个有效的token进行测试
+                const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTc2MTcxMDQ1OCwianRpIjoiOWRkNGRmMDEtOTIyNS00MGZmLThmYzEtYjY3YjA3MDk4YzVkIiwidHlwZSI6ImFjY2VzcyIsInN1YiI6IjEiLCJuYmYiOjE3NjE3MTA0NTgsImV4cCI6MTc2MTc5Njg1OH0.DDiSgI-hqf1U8hhBr_m1SBvE3pIGD_1CXYHmbbRNuvE';
+                
+                const response = await fetch('http://127.0.0.1:5000/api/admin/users/template', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    // 获取文件名
+                    const disposition = response.headers.get('Content-Disposition');
+                    let filename = '用户导入模板.xlsx';
+                    if (disposition && disposition.indexOf('attachment') !== -1) {
+                        const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                        const matches = filenameRegex.exec(disposition);
+                        if (matches != null && matches[1]) {
+                            filename = matches[1].replace(/['"]/g, '');
+                        }
+                    }
+
+                    // 创建下载链接
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = filename;
+                    link.click();
+                    window.URL.revokeObjectURL(url);
+
+                    alert('模板下载成功');
+                } else {
+                    const errorData = await response.json();
+                    alert('下载失败：' + errorData.message);
+                }
+            } catch (error) {
+                alert('下载失败：' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

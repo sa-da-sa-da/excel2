@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>令牌调试</title>
+</head>
+<body>
+    <h1>令牌调试工具</h1>
+    <button onclick="checkToken()">检查令牌</button>
+    <button onclick="clearToken()">清除令牌</button>
+    <button onclick="setTestToken()">设置测试令牌</button>
+    <div id="output"></div>
+
+    <script>
+        function log(message) {
+            const output = document.getElementById('output');
+            output.innerHTML += `<p>${new Date().toLocaleTimeString()}: ${message}</p>`;
+            console.log(message);
+        }
+
+        function checkToken() {
+            log('=== 检查令牌 ===');
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            log(`令牌存在: ${!!token}`);
+            log(`用户信息存在: ${!!user}`);
+            
+            if (token) {
+                log(`令牌长度: ${token.length}`);
+                log(`令牌前缀: ${token.substring(0, 50)}...`);
+            }
+            
+            if (user) {
+                try {
+                    const userData = JSON.parse(user);
+                    log(`用户信息: ${JSON.stringify(userData)}`);
+                } catch (e) {
+                    log(`用户信息解析失败: ${e}`);
+                }
+            }
+            
+            // 检查所有localStorage项
+            log('=== localStorage内容 ===');
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                log(`${key}: ${value.substring(0, 100)}${value.length > 100 ? '...' : ''}`);
+            }
+        }
+
+        function clearToken() {
+            log('=== 清除令牌 ===');
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            log('令牌已清除');
+            checkToken();
+        }
+
+        function setTestToken() {
+            log('=== 设置测试令牌 ===');
+            localStorage.setItem('token', 'test_token_12345');
+            localStorage.setItem('user', JSON.stringify({id: 1, username: 'test', role: 'admin'}));
+            log('测试令牌已设置');
+            checkToken();
+        }
+
+        // 页面加载时自动检查
+        window.onload = function() {
+            log('页面加载完成');
+            checkToken();
+        };
+    </script>
+</body>
+</html>
